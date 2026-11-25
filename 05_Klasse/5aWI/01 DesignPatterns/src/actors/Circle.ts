@@ -11,6 +11,7 @@ export class Circle extends BaseActor {
 
 
 
+
     public render(ctx: CanvasRenderingContext2D): void {
         ctx.fillStyle = "black"; // Set the fill color
         ctx.beginPath();

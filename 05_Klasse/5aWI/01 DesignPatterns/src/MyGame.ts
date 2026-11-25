@@ -13,6 +13,9 @@ import { SinusMovement } from "./movements/SinusMovement.ts";
 
 // start using objects
 class MyGame extends Game {
+
+
+
     private actors: Actor[] = [];
 
 
@@ -34,6 +37,7 @@ class MyGame extends Game {
 
     update(deltaTime: number): void {
         this.actors.forEach(actor => actor.update(deltaTime));
+
     }
 
     render(ctx: CanvasRenderingContext2D): void {

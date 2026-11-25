@@ -1,0 +1,10 @@
+import { BaseActor } from "./BaseActor.js";
+export class Car extends BaseActor {
+    inform() {
+        console.log("Circle is left");
+    }
+    render(ctx) {
+        ctx.fillStyle = "orange";
+        ctx.fillRect(this.movement.getX(), this.movement.getY(), 100, 50);
+    }
+}

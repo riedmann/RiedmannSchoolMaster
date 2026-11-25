@@ -5,7 +5,4 @@ export class BaseActor {
     update(delta) {
         this.movement.update(delta);
     }
-    render(ctx) {
-        // Default render logic (can be overridden by subclasses)
-    }
 }
