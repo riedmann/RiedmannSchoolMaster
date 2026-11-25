@@ -7,7 +7,7 @@ import { Game, GameFramework } from "./index.ts";
 class MyGame extends Game {
 
     private x: number = 100
-    private y: number = 100
+    private y: number = 200
 
 
     init(): void {

@@ -5,7 +5,7 @@ class MyGame extends Game {
     constructor() {
         super(...arguments);
         this.x = 100;
-        this.y = 100;
+        this.y = 200;
     }
     init() {
     }
