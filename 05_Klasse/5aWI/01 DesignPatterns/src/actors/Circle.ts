@@ -1,6 +1,4 @@
 import { Movement } from "../movements/Movement.ts";
-import { Observer } from "../observer/Observer.ts";
-import { Actor } from "./Actor";
 import { BaseActor } from "./BaseActor.ts";
 
 

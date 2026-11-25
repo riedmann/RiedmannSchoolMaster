@@ -20,9 +20,6 @@ class MyGame extends Game {
         this.actors.push(rect);
         this.actors.push(c2);
         this.actors.push(c1);
-        circle.addObserver(c1);
-        circle.addObserver(c2);
-        circle.addObserver(rect);
     }
     update(deltaTime) {
         this.actors.forEach(actor => actor.update(deltaTime));

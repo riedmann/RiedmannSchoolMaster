@@ -1,12 +1,7 @@
 import { BaseActor } from "./BaseActor.ts";
-import { Movement } from "../movements/Movement.ts";
-import { Observer } from "../observer/Observer.tsx";
 
-export class Car extends BaseActor implements Observer {
+export class Car extends BaseActor {
 
-    constructor(movement: Movement) {
-        super(movement);
-    }
 
     public inform() {
         console.log("Circle is left");

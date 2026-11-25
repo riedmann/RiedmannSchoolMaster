@@ -1,8 +1,5 @@
 import { BaseActor } from "./BaseActor.js";
 export class Car extends BaseActor {
-    constructor(movement) {
-        super(movement);
-    }
     inform() {
         console.log("Circle is left");
     }

@@ -1,9 +1,10 @@
 // MyGame - Example implementation of Game interface
 import { Circle } from "./actors/Circle.js";
 import { Rectangle } from "./actors/Rectangle.js";
-import { Tree } from "./actors/Tree.js";
+import { LeftMovement } from "./movements/LeftMovement.js";
 import { Game, GameFramework } from "./index.js";
-import { LeftCircle } from "./actors/LeftCircle.js";
+import { RightMovement } from "./movements/RightMovement.js";
+import { SinusMovement } from "./movements/SinusMovement.js";
 // start using objects
 class MyGame extends Game {
     constructor() {
@@ -11,10 +12,14 @@ class MyGame extends Game {
         this.actors = [];
     }
     init() {
-        this.actors.push(new Rectangle(100, 100, 50, 50));
-        this.actors.push(new Circle(140, 100, 25));
-        this.actors.push(new Tree(700, 100));
-        this.actors.push(new LeftCircle(600, 100, 25));
+        const leftM1 = new LeftMovement(100, 100);
+        const rightM1 = new RightMovement(140, 100);
+        const leftM2 = new LeftMovement(200, 100);
+        const sinusM1 = new SinusMovement(300, 100);
+        this.actors.push(new Rectangle(sinusM1, 50, 50));
+        this.actors.push(new Rectangle(leftM2, 50, 50));
+        this.actors.push(new Circle(rightM1, 25));
+        // this.actors.push(new Tree(700, 100));
     }
     update(deltaTime) {
         console.log("Delta Time" + deltaTime);

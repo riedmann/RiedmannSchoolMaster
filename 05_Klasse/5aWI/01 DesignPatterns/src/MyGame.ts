@@ -29,10 +29,6 @@ class MyGame extends Game {
         this.actors.push(c1);
 
 
-        circle.addObserver(c1);
-        circle.addObserver(c2);
-        circle.addObserver(rect);
-
 
     }
 
