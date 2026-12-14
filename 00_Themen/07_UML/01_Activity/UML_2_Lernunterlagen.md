@@ -114,6 +114,8 @@ Ein Aktivitätsdiagramm beschreibt einen **Ablauf Schritt für Schritt**:
 | **Partition** (Swimlane) | Spalten oder Zeilen mit Überschrift | Zeigt, **wer** eine Aktion ausführt (Benutzer, App, Server …) |
 | **Notiz** | ▭ Rechteck mit Eselsohr | Kommentar, gestrichelt mit einem Element verbunden |
 
+![Die wichtigsten Symbole des Aktivitätsdiagramms](uml_bilder/elemente.png)
+
 ### 4.3 Entscheidung und Zusammenführung
 
 Eine **Entscheidung** teilt den Ablauf in **alternative** Pfade: Es wird **genau einer** genommen.
@@ -179,6 +181,11 @@ Eine Aktion wird in die Bahn gezeichnet, die sie **ausführt**. Ein Pfeil, der d
 
 Der Ablauf eines API-Aufrufs mit `useEffect`:
 
+![Aktivitätsdiagramm: Produktliste laden](uml_bilder/beispiel1.png)
+
+<details>
+<summary>PlantUML-Code anzeigen</summary>
+
 ```plantuml
 @startuml
 start
@@ -186,36 +193,25 @@ start
 :Ladeanzeige einblenden;
 :API-Anfrage senden;
 if (Antwort erfolgreich?) then ([ja])
-    :Daten im State speichern;
-    :Produktliste anzeigen;
+  :Daten im State speichern;
+  :Produktliste anzeigen;
 else ([nein])
-    :Fehlermeldung anzeigen;
+  :Fehlermeldung anzeigen;
 endif
 :Ladeanzeige ausblenden;
 stop
 @enduml
 ```
-
-Dieselbe Logik als Mermaid-Flussdiagramm (wird in GitHub, GitLab und VS Code direkt angezeigt; Mermaid kennt kein echtes UML-Aktivitätsdiagramm, die Formen sind daher angenähert):
-
-```mermaid
-flowchart TD
-    S(( )) --> A1([Seite öffnen])
-    A1 --> A2([Ladeanzeige einblenden])
-    A2 --> A3([API-Anfrage senden])
-    A3 --> D{ }
-    D -- "[Antwort ok]" --> A4([Daten im State speichern])
-    A4 --> A5([Produktliste anzeigen])
-    D -- "[Fehler]" --> A6([Fehlermeldung anzeigen])
-    A5 --> M{ }
-    A6 --> M
-    M --> A7([Ladeanzeige ausblenden])
-    A7 --> E((( )))
-```
+</details>
 
 **Was das Beispiel zeigt:** Startknoten, Aktionen, Entscheidung mit Guards, Zusammenführung, Aktivitätsende.
 
 ### Beispiel 2 – Bestellung mit Swimlanes und Parallelität
+
+![Aktivitätsdiagramm: Bestellung mit Swimlanes und Parallelität](uml_bilder/beispiel2.png)
+
+<details>
+<summary>PlantUML-Code anzeigen</summary>
 
 ```plantuml
 @startuml
@@ -226,24 +222,25 @@ start
 |App|
 :Eingaben prüfen;
 if (Eingaben vollständig?) then ([ja])
-    |Server|
-    :Bestellung speichern;
-    fork
-        :Bestätigungs-E-Mail senden;
-    fork again
-        :Lagerbestand aktualisieren;
-    end fork
-    |App|
-    :Bestätigungsseite anzeigen;
-    stop
+  |Server|
+  :Bestellung speichern;
+  fork
+    :Bestätigungs-E-Mail senden;
+  fork again
+    :Lagerbestand aktualisieren;
+  end fork
+  |App|
+  :Bestätigungsseite anzeigen;
+  stop
 else ([nein])
-    :Fehlerhinweise anzeigen;
-    |Benutzer|
-    :Eingaben korrigieren;
-    stop
+  :Fehlerhinweise anzeigen;
+  |Benutzer|
+  :Eingaben korrigieren;
+  stop
 endif
 @enduml
 ```
+</details>
 
 **Was das Beispiel zeigt:**
 - **Swimlanes:** Benutzer, App und Server sind getrennt, man sieht sofort, wer was tut.
@@ -252,23 +249,29 @@ endif
 
 ### Beispiel 3 – Schleife: Anmeldung mit maximal 3 Versuchen
 
+![Aktivitätsdiagramm: Anmeldung mit Schleife](uml_bilder/beispiel3.png)
+
+<details>
+<summary>PlantUML-Code anzeigen</summary>
+
 ```plantuml
 @startuml
 start
 :Anmeldeseite öffnen;
 repeat
-    :Benutzername und Passwort eingeben;
-    :Daten prüfen;
+  :Benutzername und Passwort eingeben;
+  :Daten prüfen;
 repeat while (Daten falsch und weniger als 3 Versuche?) is ([ja]) not ([nein])
 if (Daten korrekt?) then ([ja])
-    :Startseite anzeigen;
+  :Startseite anzeigen;
 else ([nein])
-    :Konto sperren;
-    :Hinweis anzeigen;
+  :Konto sperren;
+  :Hinweis anzeigen;
 endif
 stop
 @enduml
 ```
+</details>
 
 **Was das Beispiel zeigt:** Eine **Schleife** entsteht durch einen Pfad, der zu einer früheren Aktion zurückführt.
 
