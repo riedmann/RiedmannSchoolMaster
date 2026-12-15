@@ -3,6 +3,7 @@
 > **Inhalt:** Input und Theorie zum UML-Klassendiagramm, mit TypeScript-Code zu jedem Element
 > **Siehe auch:** `Klassendiagramm_1_Themenuebersicht.md` (Kompetenzen) · `Klassendiagramm_3_Aufgaben.md` (Aufgaben)
 > **Bilder:** Die Diagramme liegen im Ordner `kd_bilder/` neben dieser Datei.
+> **Konvention:** Erklärungen auf Deutsch, alle **Bezeichner** (Klassen, Attribute, Methoden, Variablen) auf **Englisch**. So sehen Diagramm und Code genau gleich aus wie in der Praxis.
 
 ---
 
@@ -13,11 +14,12 @@
 3. [Sichtbarkeiten: public, private, protected](#3-sichtbarkeiten-public-private-protected)
 4. [Klasse, abstrakte Klasse, Interface](#4-klasse-abstrakte-klasse-interface)
 5. [Beziehungen](#5-beziehungen)
-6. [Gesamtbeispiel: MiniShop](#6-gesamtbeispiel-minishop)
-7. [Häufige Fehler](#7-häufige-fehler)
-8. [So erstellst Du ein Klassendiagramm](#8-so-erstellst-du-ein-klassendiagramm)
-9. [Werkzeuge](#9-werkzeuge)
-10. [Zusammenfassung](#10-zusammenfassung)
+6. [Multiplizitäten](#6-multiplizitäten)
+7. [Gesamtbeispiel: MiniShop](#7-gesamtbeispiel-minishop)
+8. [Häufige Fehler](#8-häufige-fehler)
+9. [So erstellst Du ein Klassendiagramm](#9-so-erstellst-du-ein-klassendiagramm)
+10. [Werkzeuge](#10-werkzeuge)
+11. [Zusammenfassung](#11-zusammenfassung)
 
 ---
 
@@ -28,7 +30,7 @@ Das **Klassendiagramm** ist das wichtigste **Strukturdiagramm** der UML. Es zeig
 - Welche **Klassen** und **Interfaces** gibt es?
 - Welche **Attribute** (Daten) und **Methoden** (Verhalten) haben sie?
 - Wer darf worauf **zugreifen**?
-- Wie hängen die Klassen **zusammen**?
+- Wie hängen die Klassen **zusammen**, und **wie viele** Objekte sind jeweils beteiligt?
 
 | Aktivitätsdiagramm / Use-Case-Diagramm | Klassendiagramm |
 |----------------------------------------|-----------------|
@@ -53,14 +55,15 @@ Eine Klasse wird als **Rechteck mit drei Abschnitten** gezeichnet:
 
 | Abschnitt | Inhalt | Schreibweise |
 |-----------|--------|--------------|
-| **1. Name** | Klassenname, fett, im Singular, groß geschrieben | `Konto` |
-| **2. Attribute** | Daten, die jedes Objekt der Klasse hat | `Sichtbarkeit name: Typ` → `- kontostand: number` |
-| **3. Methoden** | Verhalten, also was ein Objekt kann | `Sichtbarkeit name(parameter: Typ): Rückgabetyp` → `+ abheben(betrag: number): boolean` |
+| **1. Name** | Klassenname, fett, im Singular | `Account` |
+| **2. Attribute** | Daten, die jedes Objekt der Klasse hat | `Sichtbarkeit name: Typ` → `- balance: number` |
+| **3. Methoden** | Verhalten, also was ein Objekt kann | `Sichtbarkeit name(parameter: Typ): Rückgabetyp` → `+ withdraw(amount: number): boolean` |
 
 **Regeln:**
-- Klassennamen im **Singular** und in **PascalCase**: `Konto`, `Bestellposition`
-- Attribute und Methoden in **camelCase**: `kontostand`, `getKontostand()`
-- Methoden **immer mit Klammern**, auch ohne Parameter: `getKontostand()`
+- Klassennamen im **Singular** und in **PascalCase**: `Account`, `OrderItem`
+- Attribute und Methoden in **camelCase**: `balance`, `getBalance()`
+- Alle Bezeichner auf **Englisch**
+- Methoden **immer mit Klammern**, auch ohne Parameter: `getBalance()`
 - Gibt eine Methode nichts zurück: Rückgabetyp `void`
 - Abschnitte dürfen leer bleiben, werden aber trotzdem gezeichnet
 
@@ -68,43 +71,43 @@ Eine Klasse wird als **Rechteck mit drei Abschnitten** gezeichnet:
 
 ```ts
 // Klasse mit Sichtbarkeiten
-export class Konto {
-  private kontonummer: string;
-  private kontostand: number;
-  protected inhaber: string;
+export class Account {
+  private accountNumber: string;
+  private balance: number;
+  protected owner: string;
 
-  constructor(kontonummer: string, inhaber: string) {
-    this.kontonummer = kontonummer;
-    this.inhaber = inhaber;
-    this.kontostand = 0;
+  constructor(accountNumber: string, owner: string) {
+    this.accountNumber = accountNumber;
+    this.owner = owner;
+    this.balance = 0;
   }
 
-  public einzahlen(betrag: number): void {
-    this.kontostand += betrag;
-    this.protokollieren(`Einzahlung ${betrag} auf ${this.kontonummer}`);
+  public deposit(amount: number): void {
+    this.balance += amount;
+    this.log(`Einzahlung ${amount} auf ${this.accountNumber}`);
   }
 
-  public abheben(betrag: number): boolean {
-    if (betrag > this.kontostand) return false;
-    this.kontostand -= betrag;
-    this.protokollieren(`Abhebung ${betrag}`);
+  public withdraw(amount: number): boolean {
+    if (amount > this.balance) return false;   // Klasse prüft selbst
+    this.balance -= amount;
+    this.log(`Abhebung ${amount}`);
     return true;
   }
 
-  public getKontostand(): number {
-    return this.kontostand;
+  public getBalance(): number {
+    return this.balance;
   }
 
-  private protokollieren(text: string): void {
+  private log(text: string): void {
     console.log(text);
   }
 }
 
-const k: Konto = new Konto('AT12 3456', 'Anna');
-k.einzahlen(100);              // ✅ public
-console.log(k.getKontostand()); // ✅ public
-// k.kontostand = 1000000;     // ❌ Fehler: 'kontostand' ist private
-// k.inhaber;                  // ❌ Fehler: 'inhaber' ist protected
+const account: Account = new Account('AT12 3456', 'Anna');
+account.deposit(100);               // ✅ public
+console.log(account.getBalance());  // ✅ public
+// account.balance = 1000000;       // ❌ Fehler: 'balance' ist private
+// account.owner;                   // ❌ Fehler: 'owner' ist protected
 ```
 
 > In UML schreibt man den **Konstruktor** meist nicht ins Diagramm, wenn er nur die Attribute setzt.
@@ -132,12 +135,12 @@ Die **Sichtbarkeit** legt fest, **wer** auf ein Attribut oder eine Methode zugre
 
 **Faustregel:** Attribute **private**, Methoden **public**.
 
-Warum? Wenn jeder direkt `kontostand` ändern könnte, ließe sich ein Konto ins Minus setzen, ohne dass jemand prüft. Über die Methode `abheben()` kann die Klasse **kontrollieren**, ob eine Änderung erlaubt ist. Dieses Prinzip heißt **Kapselung**.
+Warum? Wenn jeder direkt `balance` ändern könnte, ließe sich ein Konto ins Minus setzen, ohne dass jemand prüft. Über die Methode `withdraw()` kann die Klasse **kontrollieren**, ob eine Änderung erlaubt ist. Dieses Prinzip heißt **Kapselung**.
 
 ```ts
-const k: Konto = new Konto('AT12 3456', 'Anna');
-k.abheben(50);            // ✅ Klasse prüft selbst, ob genug Geld da ist
-k.kontostand = 1000000;   // ❌ TypeScript-Fehler: 'kontostand' ist private
+const account: Account = new Account('AT12 3456', 'Anna');
+account.withdraw(50);          // ✅ Klasse prüft selbst, ob genug Geld da ist
+account.balance = 1000000;     // ❌ TypeScript-Fehler: 'balance' ist private
 ```
 
 > ⚠ In TypeScript gilt der Schutz durch `private` nur beim **Kompilieren**. Für echten Schutz zur Laufzeit gibt es zusätzlich `#feld` (JavaScript-Private-Fields). Für das Klassendiagramm reicht `private`.
@@ -165,13 +168,13 @@ Eine **abstrakte Klasse** ist eine **unvollständige** Vorlage. Sie enthält gem
 
 Eine **abstrakte Methode** (im Diagramm *kursiv*) hat **keinen Code**. Jede Unterklasse **muss** sie selbst umsetzen.
 
-> **Beispiel:** Es gibt keine „Person an sich“, nur Schüler oder Lehrer. Aber alle Personen haben einen Namen. → `Person` ist abstrakt, `getRolle()` ist abstrakt, weil jede Unterklasse ihre Rolle selbst kennt.
+> **Beispiel:** Es gibt keine „Person an sich“, nur Schüler oder Lehrer. Aber alle Personen haben einen Namen. → `Person` ist abstrakt, `getRole()` ist abstrakt, weil jede Unterklasse ihre Rolle selbst kennt.
 
 ### Interface
 
 Ein **Interface** ist ein **Vertrag**: Es legt nur fest, **welche Methoden** es geben muss, aber nicht, **wie** sie funktionieren. Klassen, die das Interface **realisieren**, müssen alle Methoden umsetzen.
 
-> **Beispiel:** Kreditkarte und PayPal haben nichts gemeinsam, außer dass man mit beiden **bezahlen** kann. → Interface `Zahlungsart` mit `bezahlen()`.
+> **Beispiel:** Kreditkarte und PayPal haben nichts gemeinsam, außer dass man mit beiden **bezahlen** kann. → Interface `PaymentMethod` mit `pay()`.
 
 ### Abstrakte Klasse oder Interface?
 
@@ -188,116 +191,114 @@ Ein **Interface** ist ein **Vertrag**: Es legt nur fest, **welche Methoden** es 
 
 ### Überblick
 
-![Die fünf Beziehungen im Klassendiagramm](kd_bilder/beziehungen.png)
+![Die drei Beziehungen im Klassendiagramm](kd_bilder/beziehungen.png)
 
 | Beziehung | Bedeutung | Linie | Pfeilspitze | Zeigt auf … | TypeScript |
 |-----------|-----------|-------|-------------|-------------|------------|
 | **Vererbung** | **is a** – A ist ein B | durchgezogen | leeres Dreieck ▷ | die **Oberklasse** | `class A extends B` |
 | **Realisierung** | **realizes** – A erfüllt Vertrag B | **gestrichelt** | leeres Dreieck ▷ | das **Interface** | `class A implements B` |
 | **Assoziation** | **has a** – A kennt / benutzt B | durchgezogen | offener Pfeil > | die **benutzte** Klasse | Attribut vom Typ `B` |
-| **Aggregation** | A **besteht aus** B, Teile leben **unabhängig** | durchgezogen | **leere** Raute ◇ | Raute beim **Ganzen** | `B[]`, Teile werden **übergeben** |
-| **Komposition** | A **besteht aus** B, Teile leben **nur mit dem Ganzen** | durchgezogen | **gefüllte** Raute ◆ | Raute beim **Ganzen** | `B[]`, Teile werden **im Ganzen erzeugt** |
 
 > **Merksätze:**
 > - **Dreieck** zeigt immer zum **Allgemeineren** (Oberklasse oder Interface).
 > - **Durchgezogen + Dreieck = extends**, **gestrichelt + Dreieck = implements**.
-> - Die **Raute** sitzt immer beim **Ganzen**, nie beim Teil.
+> - **Offener Pfeil = has a**: A hat ein Attribut vom Typ B.
 
 ### 5.1 Vererbung (is a)
 
 Die Unterklasse **erbt** alle Attribute und Methoden der Oberklasse und kann **eigene** ergänzen oder geerbte **überschreiben**.
 
-**Test:** Passt der Satz „**Ein Schüler ist eine Person**“? → Vererbung.
+**Test:** Passt der Satz „**Ein Student ist eine Person**“? → Vererbung.
 
 ![Vererbung mit abstrakter Oberklasse](kd_bilder/vererbung.png)
 
-- `Schueler` und `Lehrer` erben `vorname`, `nachname` und `getName()`.
-- Beide **müssen** die abstrakte Methode `getRolle()` umsetzen.
+- `Student` und `Teacher` erben `firstName`, `lastName` und `getName()`.
+- Beide **müssen** die abstrakte Methode `getRole()` umsetzen.
 - Die Attribute sind `#` (**protected**), damit die Unterklassen darauf zugreifen dürfen.
 
 ```ts
 // Abstrakte Klasse und Vererbung (is a)
 export abstract class Person {
-  protected vorname: string;
-  protected nachname: string;
+  protected firstName: string;
+  protected lastName: string;
 
-  constructor(vorname: string, nachname: string) {
-    this.vorname = vorname;
-    this.nachname = nachname;
+  constructor(firstName: string, lastName: string) {
+    this.firstName = firstName;
+    this.lastName = lastName;
   }
 
   public getName(): string {
-    return `${this.vorname} ${this.nachname}`;
+    return `${this.firstName} ${this.lastName}`;
   }
 
-  public abstract getRolle(): string;   // muss von jeder Unterklasse umgesetzt werden
+  public abstract getRole(): string;   // muss jede Unterklasse selbst umsetzen
 }
 
-export class Schueler extends Person {
-  private klasse: string;
+export class Student extends Person {
+  private schoolClass: string;
 
-  constructor(vorname: string, nachname: string, klasse: string) {
-    super(vorname, nachname);           // Konstruktor der Oberklasse aufrufen
-    this.klasse = klasse;
+  constructor(firstName: string, lastName: string, schoolClass: string) {
+    super(firstName, lastName);        // Konstruktor der Oberklasse aufrufen
+    this.schoolClass = schoolClass;
   }
 
-  public getRolle(): string {
-    return `Schüler der ${this.klasse}`;   // Zugriff auf protected vorname wäre hier erlaubt
+  public getRole(): string {
+    return `Schüler der ${this.schoolClass}`;
   }
 
-  public getKlasse(): string {
-    return this.klasse;
+  public getSchoolClass(): string {
+    return this.schoolClass;
   }
 }
 
-export class Lehrer extends Person {
-  private kuerzel: string;
+export class Teacher extends Person {
+  private shortName: string;
 
-  constructor(vorname: string, nachname: string, kuerzel: string) {
-    super(vorname, nachname);
-    this.kuerzel = kuerzel;
+  constructor(firstName: string, lastName: string, shortName: string) {
+    super(firstName, lastName);
+    this.shortName = shortName;
   }
 
-  public getRolle(): string {
-    return `Lehrer (${this.kuerzel})`;
+  public getRole(): string {
+    return `Lehrer (${this.shortName})`;   // Zugriff auf protected firstName wäre hier erlaubt
   }
 
-  public getKuerzel(): string {
-    return this.kuerzel;
+  public getShortName(): string {
+    return this.shortName;
   }
 }
 
 // const p = new Person('A', 'B');   // ❌ Fehler: abstrakte Klassen kann man nicht instanziieren
-const personen: Person[] = [new Schueler('Ben', 'Gruber', '3AHIT'), new Lehrer('Eva', 'Huber', 'HUE')];
-personen.forEach((p: Person): void => console.log(`${p.getName()}: ${p.getRolle()}`));
+const people: Person[] = [new Student('Ben', 'Gruber', '3AHIT'), new Teacher('Eva', 'Huber', 'HUE')];
+people.forEach((p: Person): void => console.log(`${p.getName()}: ${p.getRole()}`));
 ```
 
 ### 5.2 Realisierung (realizes)
 
 Eine Klasse **realisiert** (implementiert) ein Interface, wenn sie **alle** seine Methoden umsetzt.
 
-**Test:** Passt der Satz „**Kreditkarte kann als Zahlungsart verwendet werden**“ bzw. „Kreditkarte erfüllt den Vertrag Zahlungsart“? → Realisierung.
+**Test:** Passt der Satz „**CreditCard kann als PaymentMethod verwendet werden**“ bzw. „CreditCard erfüllt den Vertrag PaymentMethod“? → Realisierung.
 
 ![Realisierung eines Interfaces](kd_bilder/realisierung.png)
 
 ```ts
 // Interface und Realisierung (realizes)
-export interface Zahlungsart {
-  bezahlen(betrag: number): boolean;
+export interface PaymentMethod {
+  pay(amount: number): boolean;
   getName(): string;
 }
 
-export class Kreditkarte implements Zahlungsart {
-  private kartennummer: string;
-  private ablaufdatum: string;
+export class CreditCard implements PaymentMethod {
+  private cardNumber: string;
+  private expiryDate: string;
 
-  constructor(kartennummer: string, ablaufdatum: string) {
-    this.kartennummer = kartennummer;
-    this.ablaufdatum = ablaufdatum;
+  constructor(cardNumber: string, expiryDate: string) {
+    this.cardNumber = cardNumber;
+    this.expiryDate = expiryDate;
   }
 
-  public bezahlen(betrag: number): boolean {
-    console.log(`${betrag} € mit Karte ${this.kartennummer.slice(-4)} (gültig bis ${this.ablaufdatum}) bezahlt`);
+  public pay(amount: number): boolean {
+    console.log(`${amount} € mit Karte ${this.cardNumber.slice(-4)} (gültig bis ${this.expiryDate}) bezahlt`);
     return true;
   }
 
@@ -306,15 +307,15 @@ export class Kreditkarte implements Zahlungsart {
   }
 }
 
-export class PayPal implements Zahlungsart {
+export class PayPal implements PaymentMethod {
   private email: string;
 
   constructor(email: string) {
     this.email = email;
   }
 
-  public bezahlen(betrag: number): boolean {
-    console.log(`${betrag} € über PayPal (${this.email}) bezahlt`);
+  public pay(amount: number): boolean {
+    console.log(`${amount} € über PayPal (${this.email}) bezahlt`);
     return true;
   }
 
@@ -324,121 +325,173 @@ export class PayPal implements Zahlungsart {
 }
 
 // Programmiert gegen das Interface: jede Zahlungsart ist austauschbar
-function kassieren(z: Zahlungsart, betrag: number): void {
-  if (z.bezahlen(betrag)) console.log(`Bezahlt mit ${z.getName()}`);
+function checkout(method: PaymentMethod, amount: number): void {
+  if (method.pay(amount)) console.log(`Bezahlt mit ${method.getName()}`);
 }
-kassieren(new PayPal('anna@example.com'), 49.9);
+checkout(new PayPal('anna@example.com'), 49.9);
 ```
 
-> **Vorteil:** Die Funktion `kassieren()` kennt nur das **Interface**. Eine neue Zahlungsart (z. B. Klarna) lässt sich ergänzen, ohne `kassieren()` zu ändern.
+> **Vorteil:** Die Funktion `checkout()` kennt nur das **Interface**. Eine neue Zahlungsart (z. B. `Klarna`) lässt sich ergänzen, ohne `checkout()` zu ändern.
 
-### 5.3 Assoziation, Aggregation und Komposition (has a)
+### 5.3 Assoziation (has a)
 
-Alle drei beschreiben eine **has-a-Beziehung**: Ein Objekt **hat** ein anderes Objekt bzw. **kennt** es. Sie unterscheiden sich darin, **wie eng** die Objekte verbunden sind.
+Eine **Assoziation** beschreibt, dass ein Objekt ein anderes **kennt** oder **benutzt**. Im Code heißt das: Die Klasse hat ein **Attribut vom Typ der anderen Klasse**.
 
-![Assoziation, Aggregation und Komposition](kd_bilder/hasa.png)
+**Test:** Passt der Satz „**Ein Customer hat Orders**“ bzw. „**Ein Teacher unterrichtet Subjects**“? → Assoziation.
 
-| | Assoziation | Aggregation | Komposition |
-|---|---|---|---|
-| **Bedeutung** | A **kennt / benutzt** B | A **besteht aus** B (lose) | A **besteht aus** B (fest) |
-| **Ganzes – Teil?** | nein | ja | ja |
-| **Teil existiert ohne das Ganze?** | ja | **ja** | **nein** |
-| **Teil kann zu mehreren Ganzen gehören?** | ja | ja | **nein** |
-| **Symbol** | Linie, offener Pfeil | **leere** Raute beim Ganzen | **gefüllte** Raute beim Ganzen |
-| **Beispiel** | Lehrer – Fach | Schulklasse ◇ Schüler | Haus ◆ Raum |
-| **Begründung** | Der Lehrer unterrichtet das Fach, das Fach gehört aber nicht ihm. | Wird die Klasse aufgelöst, gibt es die Schüler weiterhin. | Wird das Haus abgerissen, gibt es auch die Räume nicht mehr. |
+- **Pfeilrichtung** (Navigierbarkeit): Der offene Pfeil zeigt zu der Klasse, die **gekannt wird**. `Customer → Order` heißt: `Customer` hat ein Attribut mit Orders, aber `Order` muss den Kunden nicht kennen.
+- Ohne Pfeilspitze bedeutet eine Assoziation: Die Richtung ist (noch) nicht festgelegt.
+- An beiden Enden stehen **Multiplizitäten** (Kapitel 6).
 
-**Test für Aggregation oder Komposition:** „**Wenn ich das Ganze lösche, gibt es dann die Teile noch?**“
-- **Ja** → Aggregation ◇
-- **Nein** → Komposition ◆
-
-**Im Code** zeigt sich der Unterschied daran, **wo die Teile erzeugt werden**:
-
-```ts
-// Assoziation, Aggregation, Komposition
-
-// ---------- Assoziation (has a) ----------
-export class Fach {
-  private bezeichnung: string;
-  constructor(bezeichnung: string) { this.bezeichnung = bezeichnung; }
-  public getBezeichnung(): string { return this.bezeichnung; }
-}
-
-export class Lehrer {
-  private name: string;
-  private fach: Fach;                      // Lehrer "hat ein" Fach (Referenz)
-
-  constructor(name: string, fach: Fach) {
-    this.name = name;
-    this.fach = fach;
-  }
-
-  public unterrichten(): void {
-    console.log(`${this.name} unterrichtet ${this.fach.getBezeichnung()}`);
-  }
-}
-
-// ---------- Aggregation (Teile existieren auch ohne das Ganze) ----------
-export class Schueler {
-  private name: string;
-  constructor(name: string) { this.name = name; }
-  public getName(): string { return this.name; }
-}
-
-export class Schulklasse {
-  private bezeichnung: string;
-  private schueler: Schueler[] = [];
-
-  constructor(bezeichnung: string) { this.bezeichnung = bezeichnung; }
-
-  // Schüler werden VON AUSSEN übergeben – sie existieren schon vorher
-  public hinzufuegen(s: Schueler): void {
-    this.schueler.push(s);
-  }
-
-  public getBezeichnung(): string { return this.bezeichnung; }
-}
-
-// ---------- Komposition (Teile entstehen und vergehen mit dem Ganzen) ----------
-export class Raum {
-  private name: string;
-  private flaeche: number;
-  constructor(name: string, flaeche: number) { this.name = name; this.flaeche = flaeche; }
-  public getName(): string { return this.name; }
-  public getFlaeche(): number { return this.flaeche; }
-}
-
-export class Haus {
-  private adresse: string;
-  private raeume: Raum[];
-
-  constructor(adresse: string) {
-    this.adresse = adresse;
-    // Räume werden IM Haus erzeugt – ohne Haus gibt es sie nicht
-    this.raeume = [new Raum('Küche', 12), new Raum('Wohnzimmer', 25)];
-  }
-
-  public getRaeume(): Raum[] { return [...this.raeume]; }
-  public getAdresse(): string { return this.adresse; }
-}
-
-const ben: Schueler = new Schueler('Ben');
-const klasse: Schulklasse = new Schulklasse('3AHIT');
-klasse.hinzufuegen(ben);          // wird die Klasse aufgelöst, gibt es Ben weiterhin
-
-const haus: Haus = new Haus('Marktstraße 1');
-console.log(haus.getRaeume().map((r: Raum): string => r.getName()));   // Räume gehören fest zum Haus
-new Lehrer('Frau Huber', new Fach('Mathematik')).unterrichten();
-```
-
-| | Aggregation | Komposition |
-|---|---|---|
-| Teile werden … | **von außen übergeben** (`hinzufuegen(s: Schueler)`) | **im Ganzen erzeugt** (`new Raum(...)` im Konstruktor) |
-| Wer kennt die Teile noch? | auch andere Teile des Programms | nur das Ganze |
+> **is a oder has a?** „Ein Auto **ist ein** Motor“ ist falsch, „ein Auto **hat einen** Motor“ ist richtig → **Assoziation**, keine Vererbung.
 
 ---
 
-## 6. Gesamtbeispiel: MiniShop
+## 6. Multiplizitäten
+
+### Was ist eine Multiplizität?
+
+Eine **Multiplizität** gibt an, **wie viele** Objekte an einer Assoziation beteiligt sind. Sie steht als Zahl oder Bereich **an den Enden** der Assoziationslinie.
+
+| Multiplizität | Bedeutung | Beispiel |
+|:-------------:|-----------|----------|
+| `1` | **genau eins** | Eine Bestellung gehört zu genau einem Kunden. |
+| `0..1` | **keins oder eins** (optional) | Ein Schüler hat keinen oder einen Spind. |
+| `*` oder `0..*` | **beliebig viele**, auch keins | Ein Kunde hat beliebig viele Bestellungen. |
+| `1..*` | **mindestens eins** | Eine Bestellung hat mindestens eine Position. |
+| `n..m` | **zwischen n und m** | Ein Team hat `2..5` Mitglieder. |
+
+> `*` und `0..*` bedeuten dasselbe.
+
+### Wo steht die Multiplizität? So liest man sie
+
+Die Multiplizität steht immer **am anderen Ende**, also bei der Klasse, **deren Anzahl** sie angibt.
+
+```
+Customer  1 ─────────────▶ 0..*  Order
+```
+
+Man liest **zweimal**, einmal in jede Richtung:
+
+1. **Von links nach rechts:** „Ein `Customer` hat **0..*** (beliebig viele) `Order`s.“ → Zahl **beim Order** lesen.
+2. **Von rechts nach links:** „Eine `Order` gehört zu **1** (genau einem) `Customer`.“ → Zahl **beim Customer** lesen.
+
+> **Merksatz:** „Ein **A** hat **[Zahl bei B]** **B**s.“ Die Zahl, die Du brauchst, steht immer **auf der gegenüberliegenden Seite**.
+
+### Beispiele
+
+![Assoziationen mit Multiplizitäten](kd_bilder/multiplizitaet.png)
+
+| Diagramm | Lesart in beide Richtungen |
+|----------|----------------------------|
+| `Customer 1 → 0..* Order` | Ein Kunde hat **beliebig viele** Bestellungen. Eine Bestellung gehört zu **genau einem** Kunden. |
+| `Student 1 → 0..1 Locker` | Ein Schüler hat **keinen oder einen** Spind. Ein Spind gehört zu **genau einem** Schüler. |
+| `Teacher * → 1..* Subject` | Ein Lehrer unterrichtet **mindestens ein** Fach. Ein Fach wird von **beliebig vielen** Lehrern unterrichtet. |
+
+### Multiplizitäten im Code
+
+Die Multiplizität am **Pfeilende** bestimmt den **Typ des Attributs**:
+
+| Multiplizität | TypeScript-Typ | Hinweis |
+|:-------------:|----------------|---------|
+| `1` | `Locker` | muss immer gesetzt sein, z. B. im Konstruktor |
+| `0..1` | `Locker \| null` | vor der Verwendung auf `null` prüfen |
+| `0..*` / `*` | `Order[]` | darf leer starten: `= []` |
+| `1..*` | `Subject[]` | Konstruktor muss mindestens ein Element verlangen |
+
+```ts
+// Assoziation (has a) mit Multiplizitäten
+
+// ---------- 1 : 0..*  →  Array, darf leer sein ----------
+export class Order {
+  private orderNumber: number;
+  constructor(orderNumber: number) { this.orderNumber = orderNumber; }
+  public getOrderNumber(): number { return this.orderNumber; }
+}
+
+export class Customer {
+  private name: string;
+  private orders: Order[] = [];            // 0..*: beliebig viele, anfangs keine
+
+  constructor(name: string) { this.name = name; }
+
+  public placeOrder(o: Order): void {
+    this.orders.push(o);
+  }
+
+  public getName(): string { return this.name; }
+}
+
+// ---------- 1 : 0..1  →  Typ | null ----------
+export class Locker {
+  private number: number;
+  constructor(number: number) { this.number = number; }
+  public getNumber(): number { return this.number; }
+}
+
+export class Student {
+  private name: string;
+  private locker: Locker | null = null;    // 0..1: keiner oder genau einer
+
+  constructor(name: string) { this.name = name; }
+
+  public assignLocker(l: Locker): void {
+    this.locker = l;
+  }
+
+  public getLockerInfo(): string {
+    return this.locker === null
+      ? `${this.name} hat keinen Spind`
+      : `${this.name} hat Spind ${this.locker.getNumber()}`;
+  }
+}
+
+// ---------- * : 1..*  →  Array, mindestens ein Element ----------
+export class Subject {
+  private title: string;
+  constructor(title: string) { this.title = title; }
+  public getTitle(): string { return this.title; }
+}
+
+export class Teacher {
+  private name: string;
+  private subjects: Subject[];             // 1..*: mindestens ein Fach
+
+  constructor(name: string, firstSubject: Subject) {
+    this.name = name;
+    this.subjects = [firstSubject];        // Konstruktor erzwingt "mindestens eins"
+  }
+
+  public addSubject(s: Subject): void {
+    this.subjects.push(s);
+  }
+
+  public getSubjects(): Subject[] {
+    return [...this.subjects];
+  }
+
+  public getName(): string { return this.name; }
+}
+
+const anna: Customer = new Customer('Anna');
+anna.placeOrder(new Order(1001));
+
+const ben: Student = new Student('Ben');
+console.log(ben.getLockerInfo());          // Ben hat keinen Spind
+ben.assignLocker(new Locker(42));
+console.log(ben.getLockerInfo());          // Ben hat Spind 42
+
+const math: Subject = new Subject('Mathematik');
+const huber: Teacher = new Teacher('Frau Huber', math);
+const gruber: Teacher = new Teacher('Herr Gruber', math);   // dasselbe Fach, mehrere Lehrer (*)
+console.log(huber.getSubjects().map((s: Subject): string => s.getTitle()), gruber.getName());
+```
+
+> Die Multiplizität am **Pfeilanfang** (z. B. `1` bei `Customer`) erscheint im Code nur, wenn auch die Gegenrichtung navigierbar ist. Sie ist trotzdem wichtig, weil sie eine **fachliche Regel** festhält („jede Bestellung hat genau einen Kunden“).
+
+---
+
+## 7. Gesamtbeispiel: MiniShop
 
 Ein Klassendiagramm für einen kleinen Onlineshop mit **allen** Elementen dieses Sprints:
 
@@ -448,52 +501,57 @@ Ein Klassendiagramm für einen kleinen Onlineshop mit **allen** Elementen dieses
 
 | Beziehung | Aussage |
 |-----------|---------|
-| Kunde → Bestellung (Assoziation) | Ein Kunde **hat** Bestellungen. |
-| Bestellung ◆ Bestellposition (Komposition) | Eine Bestellung **besteht aus** Positionen. Wird die Bestellung gelöscht, verschwinden auch die Positionen. |
-| Bestellposition → Produkt (Assoziation) | Eine Position **verweist auf** ein Produkt. Das Produkt gibt es auch ohne die Bestellung. |
-| Kategorie ◇ Produkt (Aggregation) | Eine Kategorie **enthält** Produkte. Wird die Kategorie gelöscht, bleiben die Produkte bestehen. |
-| PhysischesProdukt, DigitalesProdukt ▷ Produkt (Vererbung) | Beide **sind** Produkte und erben `name`, `preis`, `getPreis()`. Jedes berechnet die Versandkosten anders. |
-| Produkt ist abstrakt | Es gibt kein „Produkt an sich“, nur physische oder digitale. |
-| Kreditkarte, PayPal ⇢▷ Zahlungsart (Realisierung) | Beide **erfüllen den Vertrag** Zahlungsart. |
-| Bestellung → Zahlungsart (Assoziation) | Eine Bestellung **verwendet** eine Zahlungsart, egal welche. |
+| `Customer 1 → 0..* Order` | Ein Kunde hat beliebig viele Bestellungen, jede Bestellung gehört zu genau einem Kunden. |
+| `Order 1 → 1..* OrderItem` | Eine Bestellung hat mindestens eine Position, jede Position gehört zu genau einer Bestellung. |
+| `OrderItem 0..* → 1 Product` | Jede Position verweist auf genau ein Produkt. Ein Produkt kann in beliebig vielen Positionen vorkommen. |
+| `Category 1 → 0..* Product` | Eine Kategorie enthält beliebig viele Produkte, jedes Produkt gehört zu genau einer Kategorie. |
+| `Order 0..* → 0..1 PaymentMethod` | Eine Bestellung hat keine (noch nicht bezahlt) oder eine Zahlungsart. Dieselbe Zahlungsart kann für viele Bestellungen verwendet werden. |
+| `PhysicalProduct`, `DigitalProduct` ▷ `Product` | Beide **sind** Produkte und erben `name`, `price`, `getPrice()`. Jedes berechnet die Versandkosten anders. |
+| `Product` ist abstrakt | Es gibt kein „Produkt an sich“, nur physische oder digitale. |
+| `CreditCard`, `PayPal` ⇢▷ `PaymentMethod` | Beide **erfüllen den Vertrag** `PaymentMethod`. |
+
+> Im Diagramm stehen die Attribute für Assoziationen (`orders: Order[]`, `paymentMethod: PaymentMethod | null`) zusätzlich in der Klasse. Das ist erlaubt und zeigt die Umsetzung im Code. Viele Teams lassen sie weg, weil die Linie dieselbe Information enthält.
 
 ---
 
-## 7. Häufige Fehler
+## 8. Häufige Fehler
 
 | ❌ Fehler | ✅ Richtig |
 |----------|-----------|
 | Vererbungspfeil zeigt von der Ober- zur Unterklasse | Dreieck zeigt **zur Oberklasse** |
 | Realisierung mit **durchgezogener** Linie | Realisierung **gestrichelt** |
 | Klasse „realisiert“ eine normale Klasse | `implements` nur bei **Interfaces**, sonst Vererbung |
-| Raute beim **Teil** gezeichnet | Raute immer beim **Ganzen** |
-| Komposition, obwohl Teile unabhängig existieren | Löschtest: Teile überleben → **Aggregation** |
+| Vererbung, obwohl kein „ist ein“ (`Car extends Engine`) | Assoziation: `Car → Engine` |
+| **Multiplizitäten vertauscht** (Zahl auf der falschen Seite) | Zahl steht bei der Klasse, **deren Anzahl** sie angibt |
+| Multiplizität fehlt an einem Ende | an **beiden** Enden angeben |
+| `0..*` im Diagramm, aber im Code ein einzelnes Objekt | Code-Typ passend zur Multiplizität (`[]`, `\| null`) |
 | Abstrakte Klasse nicht gekennzeichnet | Name *kursiv* und/oder `{abstract}` |
 | Abstrakte Methode nicht kursiv | abstrakte Methoden *kursiv* |
 | Sichtbarkeit fehlt oder falsches Symbol (`*`, `~`) | immer `+`, `-` oder `#` |
-| Methode ohne Klammern (`+ fressen`) | `+ fressen(): void` |
+| Methode ohne Klammern (`+ eat`) | `+ eat(): void` |
 | Typ fehlt (`- name`) | `- name: string` |
 | Attribute public | Attribute meist **private** oder **protected** (Kapselung) |
-| Klassenname im Plural (`Produkte`) | Singular (`Produkt`) |
-| Vererbung, obwohl kein „ist ein“ (`Auto extends Motor`) | has a: `Auto` ◆ `Motor` |
+| Klassenname im Plural (`Products`) | Singular (`Product`) |
+| Deutsche und englische Bezeichner gemischt (`getPreis()`) | alle Bezeichner **englisch** (`getPrice()`) |
 
 ---
 
-## 8. So erstellst Du ein Klassendiagramm
+## 9. So erstellst Du ein Klassendiagramm
 
-1. **Klassen finden:** In der Aufgabenbeschreibung nach **Substantiven** suchen (Kunde, Bestellung, Produkt …).
+1. **Klassen finden:** In der Aufgabenbeschreibung nach **Substantiven** suchen (Kunde → `Customer`, Bestellung → `Order` …).
 2. **Attribute festlegen:** Welche **Daten** hat jede Klasse? Mit **Datentyp** und meist **private**.
-3. **Methoden festlegen:** Nach **Verben** suchen (bestellen, bezahlen …). Meist **public**.
+3. **Methoden festlegen:** Nach **Verben** suchen (bestellen → `placeOrder()`, bezahlen → `pay()`). Meist **public**.
 4. **Gemeinsamkeiten suchen:**
    - Mehrere Klassen mit gleichen Attributen und „ist ein“? → **Oberklasse**, evtl. **abstrakt**
    - Mehrere Klassen mit gleicher **Fähigkeit**, sonst unverwandt? → **Interface**
-5. **has-a-Beziehungen ergänzen:** Wer **kennt** wen? Gibt es **Ganzes und Teile**? Löschtest → Aggregation oder Komposition.
-6. **Sichtbarkeiten prüfen:** Attribute, die Unterklassen brauchen → **protected**.
-7. **Prüfen** mit der Fehlertabelle aus Kapitel 7.
+5. **Assoziationen ergänzen:** Wer **kennt** wen? Pfeil zur gekannten Klasse.
+6. **Multiplizitäten festlegen:** Für jede Assoziation **zwei Sätze** bilden („Ein A hat … Bs“, „Ein B gehört zu … As“) und die Zahlen eintragen.
+7. **Sichtbarkeiten prüfen:** Attribute, die Unterklassen brauchen → **protected**.
+8. **Prüfen** mit der Fehlertabelle aus Kapitel 8.
 
 ---
 
-## 9. Werkzeuge
+## 10. Werkzeuge
 
 | Werkzeug | Hinweis |
 |----------|---------|
@@ -502,28 +560,30 @@ Ein Klassendiagramm für einen kleinen Onlineshop mit **allen** Elementen dieses
 | Papier und Stift | für erste Entwürfe völlig in Ordnung |
 
 <details>
-<summary><strong>PlantUML-Code zum Beispiel „Vererbung“</strong></summary>
+<summary><strong>PlantUML-Code zum Beispiel „Multiplizitäten“</strong></summary>
 
 ```plantuml
 @startuml
-abstract class Person {
-  # vorname: string
-  # nachname: string
-  + getName(): string
-  + {abstract} getRolle(): string
+class Customer {
+  - name: string
+  - orders: Order[]
+  + placeOrder(o: Order): void
 }
-class Schueler {
-  - klasse: string
-  + getRolle(): string
-  + getKlasse(): string
+class Order {
+  - orderNumber: number
+  + getOrderNumber(): number
 }
-class Lehrer {
-  - kuerzel: string
-  + getRolle(): string
-  + getKuerzel(): string
+class Student {
+  - name: string
+  - locker: Locker | null
+  + assignLocker(l: Locker): void
 }
-Person <|-- Schueler
-Person <|-- Lehrer
+class Locker {
+  - number: number
+  + getNumber(): number
+}
+Customer "1" --> "0..*" Order
+Student "1" --> "0..1" Locker
 @enduml
 ```
 </details>
@@ -532,19 +592,18 @@ Person <|-- Lehrer
 
 | Element | PlantUML |
 |---------|----------|
-| Klasse | `class Konto { - kontostand: number \n + einzahlen(betrag: number): void }` |
+| Klasse | `class Account { - balance: number \n + deposit(amount: number): void }` |
 | Abstrakte Klasse | `abstract class Person` |
-| Abstrakte Methode | `+ {abstract} getRolle(): string` |
-| Interface | `interface Zahlungsart` |
-| Vererbung | `Person <\|-- Schueler` |
-| Realisierung | `Zahlungsart <\|.. Kreditkarte` |
-| Assoziation | `Lehrer --> Fach` |
-| Aggregation | `Schulklasse o-- Schueler` |
-| Komposition | `Haus *-- Raum` |
+| Abstrakte Methode | `+ {abstract} getRole(): string` |
+| Interface | `interface PaymentMethod` |
+| Vererbung | `Person <\|-- Student` |
+| Realisierung | `PaymentMethod <\|.. CreditCard` |
+| Assoziation | `Teacher --> Subject` |
+| Assoziation mit Multiplizitäten | `Customer "1" --> "0..*" Order` |
 
 ---
 
-## 10. Zusammenfassung
+## 11. Zusammenfassung
 
 - Das **Klassendiagramm** zeigt die **Struktur** eines Programms: Klassen, Attribute, Methoden und Beziehungen.
 - Eine Klasse hat **drei Abschnitte**: Name, Attribute (`- name: Typ`), Methoden (`+ name(param: Typ): Rückgabetyp`).
@@ -553,7 +612,8 @@ Person <|-- Lehrer
 - **is a** → Vererbung (durchgezogen, Dreieck zur Oberklasse, `extends`).
 - **realizes** → Realisierung (gestrichelt, Dreieck zum Interface, `implements`).
 - **has a** → Assoziation (offener Pfeil, Attribut vom Typ der anderen Klasse).
-- **Aggregation** ◇: Teile leben unabhängig. **Komposition** ◆: Teile leben nur mit dem Ganzen. Die Raute sitzt beim **Ganzen**.
+- **Multiplizitäten** (`1`, `0..1`, `0..*`, `1..*`) stehen an beiden Enden. Die Zahl steht bei der Klasse, **deren Anzahl** sie angibt. Im Code: `Typ`, `Typ | null` oder `Typ[]`.
+- Bezeichner immer **englisch**.
 
 ---
 
